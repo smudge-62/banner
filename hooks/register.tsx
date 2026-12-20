@@ -3,7 +3,7 @@ import type { EngineInterface, Register, SessionRateLimit } from 'claude-code'
 
 import type { UsageReading, UsageWindow } from '../types'
 import { bannerView } from './banner-view'
-import { readSettings } from './settings'
+import { currentSettings, loadSaved, remember } from './live-settings'
 import type { Settings } from './settings'
 import { PANE_ID, settingsPane } from './settings-pane'
 
@@ -48,13 +48,15 @@ const usageText = async ($: EngineInterface, settings: Settings): Promise<string
 }
 
 export const register: Register = (on, options) => {
-  const settings = readSettings(options)
-
   on('session.start', async ($, e, next) => {
     const result = await next(e)
     const info = await $.session.info()
 
-    await $.command.register({ name: 'banner', description: "Open Banner's settings" })
+    await loadSaved($)
+    const settings = await currentSettings($, options)
+
+    // A failure here must not stop the banner from showing.
+    await $.command.register({ name: 'banner', description: "Open Banner's settings" }).catch(() => undefined)
 
     let name = settings.customName || (await $.env.get('COMPUTERNAME')) || (await $.env.get('HOSTNAME'))
 
@@ -67,13 +69,19 @@ export const register: Register = (on, options) => {
     const shown = info.isHosted ? `Cloud (${name || 'server'})` : name || 'Unknown device'
     await update($, device, () => shown)
 
-    if (settings.usage !== 'off') {
-      const live = await $.session.usage().catch(() => null)
-      const fromLive = live ? toReading(live.rateLimits) : EMPTY
-      const reading = hasReading(fromLive) ? fromLive : asReading(await $.store.get(STORE_KEY).catch(() => undefined))
-      await update($, usage, () => reading)
-    }
+    // Read usage even while it is switched off, so turning it on shows a figure straight away.
+    const live = await $.session.usage().catch(() => null)
+    const fromLive = live ? toReading(live.rateLimits) : EMPTY
+    const reading = hasReading(fromLive) ? fromLive : asReading(await $.store.get(STORE_KEY).catch(() => undefined))
+    await update($, usage, () => reading)
 
+    return result
+  })
+
+  // A change made in the app's own settings menu reaches the banner without a restart.
+  on('config.set', async ($, e, next) => {
+    const result = await next(e)
+    if (result.deny === undefined) await remember($, e.key, result.value)
     return result
   })
 
@@ -85,7 +93,7 @@ export const register: Register = (on, options) => {
   // Every reply carries the latest usage. Take it each time rather than only when the
   // app flags a change: a later window can start with the figure already unchanged.
   on('session.measure', async ($, e, next) => {
-    if (settings.usage !== 'off' && e.rateLimits.length > 0) {
+    if (e.rateLimits.length > 0) {
       const reading = toReading(e.rateLimits)
       await update($, usage, () => reading)
       await $.store.set(STORE_KEY, reading).catch(() => undefined)
@@ -101,6 +109,8 @@ export const register: Register = (on, options) => {
       return next(e)
     }
 
+    const settings = await currentSettings($, options)
+
     return bannerView($.ui.resolve(e), e.surface, settings, {
       device: shown,
       usageText: await usageText($, settings),
@@ -109,6 +119,7 @@ export const register: Register = (on, options) => {
 
   on('ui.render', { component: 'Pane', requestId: PANE_ID }, async ($, e) => {
     const shown = (await read($, device)) ?? 'This computer'
+    const settings = await currentSettings($, options)
     const sample = settings.usage === 'off' ? null : `${settings.usage === '5-hour' ? '5-hour' : 'Weekly'} usage 42%`
 
     return settingsPane($, $.ui.resolve(e), e.surface, settings, {

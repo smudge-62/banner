@@ -7,6 +7,7 @@ import type { ElementTable, EngineInterface, RenderSurface } from 'claude-code'
 import { bannerView } from './banner-view'
 import type { BannerContent } from './banner-view'
 import { ICON_NAMES } from './icons'
+import { lastSaveError, saveSetting } from './live-settings'
 import { ALIGNMENTS, BANNER_SIZES, ICON_STYLES, TEXT_SIZES, USAGE_MODES, isColor } from './settings'
 import type { Settings } from './settings'
 
@@ -45,10 +46,6 @@ const withoutDraft = (all: Record<string, string>, field: string): Record<string
   return rest
 }
 
-function save($: EngineInterface, field: string, value: string) {
-  return $.config.set({ key: `banner.${field}`, value })
-}
-
 export async function settingsPane(
   $: EngineInterface,
   elements: ElementTable,
@@ -58,6 +55,7 @@ export async function settingsPane(
 ) {
   const { Box, Text, Select, Input, Button } = elements
   const typed = await read($, drafts)
+  const error = await lastSaveError($)
 
   const colorRow = ({ field, label, empty }: (typeof COLORS)[number]) => {
     const value = typed[field] ?? settings[field]
@@ -77,8 +75,7 @@ export async function settingsPane(
             onSubmit={async next => {
               const clean = next.trim()
               if (clean === '' || isColor(clean)) {
-                await save($, field, clean)
-                await update($, drafts, all => withoutDraft(all, field))
+                if (await saveSetting($, field, clean)) await update($, drafts, all => withoutDraft(all, field))
               }
             }}
           />
@@ -93,7 +90,7 @@ export async function settingsPane(
               key={`clear-${field}`}
               label="Clear"
               onPress={async () => {
-                await save($, field, '')
+                await saveSetting($, field, '')
                 await update($, drafts, all => withoutDraft(all, field))
               }}
             />
@@ -105,6 +102,11 @@ export async function settingsPane(
 
   return (
     <Box flexDirection="column" gap="md">
+      {error ? (
+        <Text key="save-error" color="error">
+          {error}
+        </Text>
+      ) : null}
       <Box flexDirection="column" gap="xs">
         <Text weight="semibold">Preview</Text>
         <Box borderStyle="round" borderColor="promptBorder" paddingX="sm" paddingY="xs">
@@ -119,7 +121,7 @@ export async function settingsPane(
             label={label}
             value={settings[field] ?? 'none'}
             options={options.map(option => ({ value: option }))}
-            onSelect={next => void save($, field, next)}
+            onSelect={next => void saveSetting($, field, next)}
           />
         ))}
       </Box>
@@ -132,7 +134,7 @@ export async function settingsPane(
             placeholder={placeholder}
             value={settings[field]}
             submitLabel="save"
-            onSubmit={next => void save($, field, next.trim())}
+            onSubmit={next => void saveSetting($, field, next.trim())}
           />
         ))}
       </Box>

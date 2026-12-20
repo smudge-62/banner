@@ -1,4 +1,4 @@
-import type { CommandRunInput, SessionInfo, SessionMeasureInput, SessionRateLimit, SessionUsage } from 'claude-code'
+import type { CommandRunInput, ConfigRow, SessionInfo, SessionMeasureInput, SessionRateLimit, SessionUsage } from 'claude-code'
 import { expect, test } from 'claude-code/testing'
 
 // Stand-ins for what the engine answers; only the fields Banner reads matter.
@@ -83,7 +83,7 @@ test('the auto icon follows light and dark mode on desktop, and is an emoji in t
   const desktop = await $.ui.mount({ ...BAND, surface: 'desktop' })
   const svg = await desktop.find({ type: 'Svg' })
   expect(svg?.props.source).toContain('.i{stroke:#3A3A3A}')
-  expect(svg?.props.source).toContain('@media (prefers-color-scheme: dark){.i{stroke:#D9D9D9}}')
+  expect(svg?.props.source).toContain('@media (prefers-color-scheme: dark){.i{stroke:#D9D9D9}')
   expect(await desktop.find({ type: 'Text', text: /🎮/ })).toBeFalsy()
   await desktop.unmount()
 
@@ -369,4 +369,76 @@ test('/banner opens the settings panel', async ($, on) => {
   await $.session.start({ cwd: '/', surface: 'desktop', isInteractive: true })
   await $.command.run({ command: 'banner', args: '', origin: { kind: 'composer' } } as unknown as CommandRunInput)
   expect(opened).toEqual(['banner-settings'])
+})
+
+const row = (key: string, value: string) => ({ key, value, label: key, kind: 'text' }) as unknown as ConfigRow
+
+test('values saved in another chat are read when a chat starts', { options: { icon: 'none' } }, async ($, on) => {
+  on('env.get', () => ({ value: 'WINMAX2' }))
+  on('session.info', () => ({ value: INFO }))
+  on('clock.now', () => ({ value: NOW }))
+  on('command.register', () => ({ value: { command: 'banner' } }))
+  on('config.list', () => ({ value: [row('banner.icon', 'phone'), row('banner.label', 'Here on'), row('theme', 'dark')] }))
+  on('session.start', (_, e) => ({ cwd: e.cwd }))
+
+  await $.session.start({ cwd: '/', surface: 'desktop', isInteractive: true })
+
+  const ui = await $.ui.mount({ ...BAND, surface: 'desktop' })
+  expect(await ui.find({ type: 'Svg' })).toBeTruthy()
+  expect(await ui.find({ type: 'Text', text: 'Here on' })).toBeTruthy()
+  await ui.unmount()
+})
+
+test('a save in the panel changes the banner straight away, without a reload', async ($, on) => {
+  on('env.get', () => ({ value: 'WINMAX2' }))
+  on('session.info', () => ({ value: INFO }))
+  on('clock.now', () => ({ value: NOW }))
+  on('command.register', () => ({ value: { command: 'banner' } }))
+  on('config.set', (_, e) => ({ value: e.value }))
+  on('session.start', (_, e) => ({ cwd: e.cwd }))
+
+  await $.session.start({ cwd: '/', surface: 'desktop', isInteractive: true })
+
+  const band = await $.ui.mount({ ...BAND, surface: 'desktop' })
+  expect(await band.find({ type: 'Svg' })).toBeFalsy()
+
+  const pane = await $.ui.mount({ ...PANE, surface: 'desktop' })
+  await pane.select({ key: 'icon', value: 'desktop' })
+  await pane.unmount()
+
+  expect(await band.find({ type: 'Svg' })).toBeTruthy()
+  await band.unmount()
+})
+
+test('a change in the app settings menu reaches the banner', async ($, on) => {
+  on('env.get', () => ({ value: 'WINMAX2' }))
+  on('session.info', () => ({ value: INFO }))
+  on('clock.now', () => ({ value: NOW }))
+  on('command.register', () => ({ value: { command: 'banner' } }))
+  on('config.set', (_, e) => ({ value: e.value }))
+  on('session.start', (_, e) => ({ cwd: e.cwd }))
+
+  await $.session.start({ cwd: '/', surface: 'desktop', isInteractive: true })
+  await $.config.set({ key: 'banner.label', value: 'Now on' })
+
+  const ui = await $.ui.mount({ ...BAND, surface: 'desktop' })
+  expect(await ui.find({ type: 'Text', text: 'Now on' })).toBeTruthy()
+  await ui.unmount()
+})
+
+test('a refused save says why in the panel and changes nothing', async ($, on) => {
+  on('env.get', () => ({ value: 'WINMAX2' }))
+  on('session.info', () => ({ value: INFO }))
+  on('clock.now', () => ({ value: NOW }))
+  on('command.register', () => ({ value: { command: 'banner' } }))
+  on('config.set', () => ({ deny: 'locked by a policy' }))
+  on('session.start', (_, e) => ({ cwd: e.cwd }))
+
+  await $.session.start({ cwd: '/', surface: 'desktop', isInteractive: true })
+
+  const pane = await $.ui.mount({ ...PANE, surface: 'desktop' })
+  await pane.select({ key: 'icon', value: 'phone' })
+  expect(await pane.find({ type: 'Text', text: "Couldn't save icon: locked by a policy" })).toBeTruthy()
+  expect(await pane.find({ type: 'Svg' })).toBeFalsy()
+  await pane.unmount()
 })
