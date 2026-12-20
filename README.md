@@ -30,7 +30,9 @@ Install it on each machine you use. New sessions show the banner straight away.
 
 ## Settings
 
-Change these in the plugin's settings (in a terminal, `/config`). Every setting is optional.
+Change these from inside Claude Code: type `/config` in a terminal session, or open the plugin's settings in the desktop app. Every setting is optional, and changes apply straight away.
+
+Use `/config` or the app rather than `claude plugin configure` from a shell: the desktop app can load the plugin under a different internal name from the one the shell command saves to, and then it never sees the values.
 
 | Setting | What it does | Default |
 | --- | --- | --- |
