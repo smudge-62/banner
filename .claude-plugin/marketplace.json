@@ -1,0 +1,5 @@
+{
+  "name": "device-band",
+  "owner": { "name": "smudge-62" },
+  "plugins": [{ "name": "device-band", "source": "./" }]
+}

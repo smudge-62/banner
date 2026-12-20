@@ -1,0 +1,58 @@
+{
+  "name": "device-band",
+  "version": "1.0.0",
+  "description": "Shows which computer each Claude Code session is running on, in a band above the prompt.",
+  "author": { "name": "smudge-62", "url": "https://github.com/smudge-62" },
+  "homepage": "https://github.com/smudge-62/device-band",
+  "repository": "https://github.com/smudge-62/device-band",
+  "license": "MIT",
+  "keywords": ["device", "hostname", "computer name", "multi-device", "band"],
+  "types": "./types/index.d.ts",
+  "userConfig": {
+    "label": {
+      "type": "string",
+      "title": "Label",
+      "description": "Text shown before the device name. Leave empty to show the name alone.",
+      "default": "Running on"
+    },
+    "customName": {
+      "type": "string",
+      "title": "Device name override",
+      "description": "A friendly name to show for this device instead of its computer name, for example \"Gaming PC\". Leave empty to use the computer name.",
+      "default": ""
+    },
+    "textSize": {
+      "type": "string",
+      "title": "Text size",
+      "description": "How big the band's text is. The terminal has one text size and ignores this.",
+      "options": ["caption", "footnote", "body", "heading", "title"],
+      "default": "footnote"
+    },
+    "alignment": {
+      "type": "string",
+      "title": "Alignment",
+      "description": "Where the text sits in the band.",
+      "options": ["left", "center", "right"],
+      "default": "left"
+    },
+    "textColor": {
+      "type": "string",
+      "title": "Text colour",
+      "description": "A colour name (red, orange, gold) or hex code (#4FA3FF). Leave empty to follow your theme.",
+      "default": ""
+    },
+    "backgroundColor": {
+      "type": "string",
+      "title": "Background colour",
+      "description": "A colour name or hex code for the band's background. Leave empty for none.",
+      "default": ""
+    },
+    "bannerSize": {
+      "type": "string",
+      "title": "Banner size",
+      "description": "How much space the band takes: compact sits tight, large adds room above and below the text.",
+      "options": ["compact", "normal", "large"],
+      "default": "compact"
+    }
+  }
+}
