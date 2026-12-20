@@ -30,7 +30,7 @@ Install it on each machine you use. New sessions show the banner straight away.
 
 ## Settings
 
-Type `/banner` in any Claude Code chat to open Banner's settings panel. It shows a live preview of the banner at the top, a pick-list for each choice, and a colour swatch beside each colour box that updates as you type; press Enter to save a colour, or Clear to go back to the default. Every setting is optional, and changes apply straight away.
+Type `/banner` in any Claude Code chat to open Banner's settings panel. It shows a live preview of the banner at the top, a pick-list for each choice, and a colour swatch beside each colour box that updates as you type; press Enter to save a colour, or Clear to go back to the default. Every setting is optional, and changes apply straight away in the chat where you make them. Other chats that are already open pick them up when they next start. If a save is refused, the panel says why at the top.
 
 In a terminal session, `/config` lists the same settings too. Avoid `claude plugin configure` from a shell: the desktop app can load the plugin under a different internal name from the one the shell command saves to, and then it never sees the values.
 
