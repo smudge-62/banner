@@ -1,6 +1,6 @@
 {
   "name": "banner",
-  "version": "1.2.0",
+  "version": "1.3.0",
   "description": "A band above the prompt showing which computer each Claude Code session runs on, with your 5-hour or weekly usage on the other side.",
   "author": { "name": "smudge-62", "url": "https://github.com/smudge-62" },
   "homepage": "https://github.com/smudge-62/banner",
@@ -28,10 +28,17 @@
       "options": ["none", "phone", "desktop", "handheld"],
       "default": "none"
     },
+    "iconStyle": {
+      "type": "string",
+      "title": "Icon style",
+      "description": "auto follows the app's light or dark mode; light and dark stay fixed. Icon colour, if set, overrides this.",
+      "options": ["auto", "light", "dark"],
+      "default": "auto"
+    },
     "iconColor": {
       "type": "string",
       "title": "Icon colour",
-      "description": "A colour name or hex code for the icon. Leave empty to use the text colour, or a light grey that suits dark themes. The terminal shows emoji and ignores this.",
+      "description": "A colour name or hex code for the icon, overriding the icon style. Leave empty to use the icon style. The terminal shows emoji and ignores this.",
       "default": ""
     },
     "usage": {

@@ -1,5 +1,5 @@
-// Device icons. Surfaces that draw SVG get simple line drawings in one colour,
-// so they sit well on dark and light themes; the terminal gets emoji instead.
+// Device icons. Surfaces that draw SVG get simple line drawings in one colour;
+// the terminal gets emoji instead.
 
 export type IconName = 'phone' | 'desktop' | 'handheld'
 
@@ -19,10 +19,22 @@ const SHAPES: Record<IconName, string> = {
     '<path d="M3.6 12h2.4M4.8 10.8v2.4"/><path d="M18.9 10.9h.01M18.9 13.4h.01" stroke-width="2.4"/>',
 }
 
+export const LIGHT_STROKE = '#D9D9D9'
+export const DARK_STROKE = '#3A3A3A'
+
 // Text sizes in CSS pixels, so the icon matches the line it sits on.
 export const ICON_PX = { caption: 12, footnote: 13, body: 15, heading: 18, title: 22 } as const
 
-// Drawn as an image, the SVG cannot inherit the text colour, so the colour is baked in.
-export const iconSvg = (name: IconName, color: string): string =>
-  `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="${color}" ` +
-  `stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${SHAPES[name]}</svg>`
+// How the icon is coloured: one fixed colour, or 'auto', where the drawing follows
+// the app's light or dark mode by itself (plugins are not told the theme).
+export type IconPaint = { kind: 'fixed'; color: string } | { kind: 'auto' }
+
+const strokeStyle = (paint: IconPaint): string =>
+  paint.kind === 'fixed'
+    ? `<style>.i{stroke:${paint.color}}</style>`
+    : `<style>.i{stroke:${DARK_STROKE}}@media (prefers-color-scheme: dark){.i{stroke:${LIGHT_STROKE}}}</style>`
+
+export const iconSvg = (name: IconName, paint: IconPaint): string =>
+  `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">${strokeStyle(paint)}` +
+  `<g class="i" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">` +
+  `${SHAPES[name]}</g></svg>`

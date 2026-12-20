@@ -30,16 +30,17 @@ Install it on each machine you use. New sessions show the banner straight away.
 
 ## Settings
 
-Change these from inside Claude Code: type `/config` in a terminal session, or open the plugin's settings in the desktop app. Every setting is optional, and changes apply straight away.
+Type `/banner` in any Claude Code chat to open Banner's settings panel. It shows a live preview of the banner at the top, a pick-list for each choice, and a colour swatch beside each colour box that updates as you type; press Enter to save a colour, or Clear to go back to the default. Every setting is optional, and changes apply straight away.
 
-Use `/config` or the app rather than `claude plugin configure` from a shell: the desktop app can load the plugin under a different internal name from the one the shell command saves to, and then it never sees the values.
+In a terminal session, `/config` lists the same settings too. Avoid `claude plugin configure` from a shell: the desktop app can load the plugin under a different internal name from the one the shell command saves to, and then it never sees the values.
 
 | Setting | What it does | Default |
 | --- | --- | --- |
 | Label | Text before the device name. Leave empty to show the name alone. | `Running on` |
 | Device name override | A friendly name for this machine, such as `Gaming PC`, instead of its computer name. Set it separately on each machine. | empty (use the computer name) |
 | Device icon | `none`, `phone` (also for tablets), `desktop` or `handheld`: a small line icon before the device name. The terminal shows an emoji instead. Set it separately on each machine. | `none` |
-| Icon colour | A colour name or hex code for the icon. Empty uses the text colour, or a light grey that suits dark themes. | empty |
+| Icon style | `auto` uses dark lines in light mode and light lines in dark mode, switching with the app's theme; `light` and `dark` stay fixed. | `auto` |
+| Icon colour | A colour name or hex code for the icon, overriding the icon style. Empty uses the icon style (or the text colour, if you set one, with `auto`). | empty |
 | Usage display | `off`, `5-hour` or `weekly`: shows how much of that usage window you have used, on the opposite side from the device name. | `off` |
 | Text size | `caption`, `footnote`, `body`, `heading` or `title`. The terminal has one text size and ignores this. | `footnote` |
 | Alignment | `left`, `center` or `right`: where the device name sits. Usage takes the other side; with `center`, both sit together in the middle. | `left` |
