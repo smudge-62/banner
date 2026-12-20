@@ -1,6 +1,8 @@
 export type DeviceLabel = string | null
 
-export type UsageReading = { fiveHour: number | null; weekly: number | null }
+export type UsageWindow = { percent: number; resetsAt?: string }
+
+export type UsageReading = { fiveHour: UsageWindow | null; weekly: UsageWindow | null }
 
 declare module 'claude-code' {
   interface PluginState {

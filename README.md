@@ -38,7 +38,8 @@ Use `/config` or the app rather than `claude plugin configure` from a shell: the
 | --- | --- | --- |
 | Label | Text before the device name. Leave empty to show the name alone. | `Running on` |
 | Device name override | A friendly name for this machine, such as `Gaming PC`, instead of its computer name. Set it separately on each machine. | empty (use the computer name) |
-| Device icon | `none`, `phone`, `tablet`, `desktop` or `handheld`: a small icon (📱 📲 🖥️ 🎮) before the device name. Set it separately on each machine. | `none` |
+| Device icon | `none`, `phone` (also for tablets), `desktop` or `handheld`: a small line icon before the device name. The terminal shows an emoji instead. Set it separately on each machine. | `none` |
+| Icon colour | A colour name or hex code for the icon. Empty uses the text colour, or a light grey that suits dark themes. | empty |
 | Usage display | `off`, `5-hour` or `weekly`: shows how much of that usage window you have used, on the opposite side from the device name. | `off` |
 | Text size | `caption`, `footnote`, `body`, `heading` or `title`. The terminal has one text size and ignores this. | `footnote` |
 | Alignment | `left`, `center` or `right`: where the device name sits. Usage takes the other side; with `center`, both sit together in the middle. | `left` |
@@ -50,9 +51,9 @@ Use `/config` or the app rather than `claude plugin configure` from a shell: the
 
 When a session starts, the plugin reads the computer's name (`COMPUTERNAME` on Windows, `HOSTNAME` or the `hostname` command elsewhere) and shows it.
 
-Usage comes from the figures Claude Code already receives with each reply, so it needs a Claude subscription, appears after Claude's first reply in a chat, and updates as you go. Accounts without plan limits (such as API keys) show no usage.
+Usage comes from the figures Claude Code already receives with each reply, so it needs a Claude subscription. Usage is account-wide, so the latest reading is shared between windows: a new chat shows it straight away, and every reply updates it. A reading is dropped once its window resets. Accounts without plan limits (such as API keys) show no usage.
 
-The plugin sends nothing anywhere and stores nothing beyond the current session.
+The plugin sends nothing anywhere. The only thing it keeps between sessions is that last usage reading, in Claude Code's own plugin storage on your machine.
 
 ## Limits
 

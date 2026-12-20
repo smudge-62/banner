@@ -1,10 +1,16 @@
 import { atom, read, update } from 'claude-code'
-import type { Register, SessionRateLimit } from 'claude-code'
+import type { ElementConstructor, Register, SessionRateLimit, SvgProps } from 'claude-code'
 
-import type { UsageReading } from '../types'
+import type { UsageReading, UsageWindow } from '../types'
+import { EMOJI, ICON_NAMES, ICON_PX, iconSvg } from './icons'
+
+const EMPTY: UsageReading = { fiveHour: null, weekly: null }
 
 const device = atom({ plugin: 'banner', key: 'device' } as const, null)
-const usage = atom({ plugin: 'banner', key: 'usage' } as const, { fiveHour: null, weekly: null })
+const usage = atom({ plugin: 'banner', key: 'usage' } as const, EMPTY)
+
+// Usage is account-wide, so the last reading is shared with every window through the store.
+const STORE_KEY = 'usage'
 
 type TextSize = 'caption' | 'footnote' | 'body' | 'heading' | 'title'
 
@@ -14,16 +20,6 @@ const JUSTIFY = {
   left: 'flex-start',
   center: 'center',
   right: 'flex-end',
-} as const
-
-// Emoji draw on every surface, the terminal included. There is no tablet emoji,
-// so tablet uses the closest match.
-const ICONS = {
-  none: '',
-  phone: '📱',
-  tablet: '📲',
-  desktop: '🖥️',
-  handheld: '🎮',
 } as const
 
 const PADDING = {
@@ -38,23 +34,39 @@ const text = (value: unknown): string => (typeof value === 'string' ? value.trim
 const pick = <T extends string>(value: unknown, allowed: readonly T[], fallback: T): T =>
   allowed.includes(value as T) ? (value as T) : fallback
 
-const percent = (limits: readonly SessionRateLimit[], kind: string): number | null =>
-  limits.find(limit => limit.kind === kind)?.percentUsed ?? null
+const toWindow = (limits: readonly SessionRateLimit[], kind: string): UsageWindow | null => {
+  const limit = limits.find(item => item.kind === kind)
+  return limit ? { percent: limit.percentUsed, resetsAt: limit.resetsAt } : null
+}
 
 const toReading = (limits: readonly SessionRateLimit[]): UsageReading => ({
-  fiveHour: percent(limits, 'five_hour'),
-  weekly: percent(limits, 'seven_day'),
+  fiveHour: toWindow(limits, 'five_hour'),
+  weekly: toWindow(limits, 'seven_day'),
 })
+
+// A stored or older value may not have today's shape; anything else counts as no reading.
+const asWindow = (value: unknown): UsageWindow | null =>
+  typeof value === 'object' && value !== null && typeof (value as UsageWindow).percent === 'number'
+    ? (value as UsageWindow)
+    : null
+
+const asReading = (value: unknown): UsageReading => {
+  const raw = typeof value === 'object' && value !== null ? (value as Record<string, unknown>) : {}
+  return { fiveHour: asWindow(raw.fiveHour), weekly: asWindow(raw.weekly) }
+}
+
+const hasReading = (reading: UsageReading): boolean => reading.fiveHour !== null || reading.weekly !== null
 
 export const register: Register = (on, options) => {
   const label = typeof options.label === 'string' ? options.label.trim() : 'Running on'
   const customName = text(options.customName)
-  const icon = ICONS[pick(options.icon, ['none', 'phone', 'tablet', 'desktop', 'handheld'] as const, 'none')]
+  const icon = ICON_NAMES.find(name => name === options.icon) ?? null
   const usageMode = pick(options.usage, ['off', '5-hour', 'weekly'] as const, 'off')
   const textSize = pick(options.textSize, SIZES, 'footnote')
   const alignment = pick(options.alignment, ['left', 'center', 'right'] as const, 'left')
   const bannerSize = pick(options.bannerSize, ['compact', 'normal', 'large'] as const, 'compact')
   const textColor = text(options.textColor) || undefined
+  const iconColor = text(options.iconColor) || textColor || '#D9D9D9'
   const backgroundColor = text(options.backgroundColor) || undefined
 
   on('session.start', async ($, e, next) => {
@@ -73,19 +85,22 @@ export const register: Register = (on, options) => {
     await update($, device, () => shown)
 
     if (usageMode !== 'off') {
-      const now = await $.session.usage().catch(() => null)
-      if (now) {
-        await update($, usage, () => toReading(now.rateLimits))
-      }
+      const live = await $.session.usage().catch(() => null)
+      const fromLive = live ? toReading(live.rateLimits) : EMPTY
+      const reading = hasReading(fromLive) ? fromLive : asReading(await $.store.get(STORE_KEY).catch(() => undefined))
+      await update($, usage, () => reading)
     }
 
     return result
   })
 
-  // The usage figures come with each reply from Claude, so refresh them as they move.
+  // Every reply carries the latest usage. Take it each time rather than only when the
+  // app flags a change: a later window can start with the figure already unchanged.
   on('session.measure', async ($, e, next) => {
-    if (usageMode !== 'off' && e.changed.includes('rateLimits')) {
-      await update($, usage, () => toReading(e.rateLimits))
+    if (usageMode !== 'off' && e.rateLimits.length > 0) {
+      const reading = toReading(e.rateLimits)
+      await update($, usage, () => reading)
+      await $.store.set(STORE_KEY, reading).catch(() => undefined)
     }
 
     return next(e)
@@ -98,23 +113,41 @@ export const register: Register = (on, options) => {
       return next(e)
     }
 
-    const { Box, Text } = $.ui.resolve(e)
+    const elements = $.ui.resolve(e)
+    const { Box, Text } = elements
+    // The terminal answers Svg with an empty box, so it gets emoji by name, not by lookup.
+    const Svg = e.surface === 'terminal' ? undefined : (elements as { Svg?: ElementConstructor<SvgProps> }).Svg
 
     let usageText: string | null = null
     if (usageMode !== 'off') {
-      const reading = await read($, usage)
-      const value = usageMode === '5-hour' ? reading.fiveHour : reading.weekly
-      if (value !== null) {
-        usageText = `${usageMode === '5-hour' ? '5-hour' : 'Weekly'} usage ${Math.round(value)}%`
+      const reading = asReading(await read($, usage))
+      const window = usageMode === '5-hour' ? reading.fiveHour : reading.weekly
+      const isExpired = window?.resetsAt !== undefined && Date.parse(window.resetsAt) <= (await $.clock.now())
+      if (window && !isExpired) {
+        usageText = `${usageMode === '5-hour' ? '5-hour' : 'Weekly'} usage ${Math.round(window.percent)}%`
       }
     }
 
-    const deviceText = (
-      <Text key="device" size={textSize} color={textColor}>
-        {label ? <Text dimColor={!textColor}>{label} </Text> : null}
-        {icon ? <Text>{icon} </Text> : null}
-        <Text weight="semibold">{shown}</Text>
-      </Text>
+    let iconNode = null
+    if (icon && Svg) {
+      const px = ICON_PX[textSize]
+      iconNode = <Svg key="icon" source={iconSvg(icon, iconColor)} alt={`${icon} icon`} width={px} height={px} />
+    } else if (icon) {
+      iconNode = <Text key="icon" size={textSize}>{EMOJI[icon]}</Text>
+    }
+
+    const deviceNode = (
+      <Box key="device" alignItems="center" gap="xs">
+        {label ? (
+          <Text size={textSize} color={textColor} dimColor={!textColor}>
+            {label}
+          </Text>
+        ) : null}
+        {iconNode}
+        <Text size={textSize} color={textColor} weight="semibold">
+          {shown}
+        </Text>
+      </Box>
     )
 
     const usageNode = usageText ? (
@@ -129,14 +162,15 @@ export const register: Register = (on, options) => {
     return (
       <Box
         width="100%"
+        alignItems="center"
         justifyContent={sideBySide ? 'space-between' : JUSTIFY[alignment]}
         gap="md"
         paddingY={PADDING[bannerSize]}
         paddingX={backgroundColor ? 'sm' : 0}
         backgroundColor={backgroundColor}
       >
-        {alignment === 'right' ? usageNode : deviceText}
-        {alignment === 'right' ? deviceText : usageNode}
+        {alignment === 'right' ? usageNode : deviceNode}
+        {alignment === 'right' ? deviceNode : usageNode}
       </Box>
     )
   })

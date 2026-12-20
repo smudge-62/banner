@@ -1,6 +1,6 @@
 {
   "name": "banner",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "description": "A band above the prompt showing which computer each Claude Code session runs on, with your 5-hour or weekly usage on the other side.",
   "author": { "name": "smudge-62", "url": "https://github.com/smudge-62" },
   "homepage": "https://github.com/smudge-62/banner",
@@ -24,14 +24,20 @@
     "icon": {
       "type": "string",
       "title": "Device icon",
-      "description": "A small icon next to the device name. Set it separately on each machine.",
-      "options": ["none", "phone", "tablet", "desktop", "handheld"],
+      "description": "A small line icon next to the device name (phone covers tablets too). Set it separately on each machine.",
+      "options": ["none", "phone", "desktop", "handheld"],
       "default": "none"
+    },
+    "iconColor": {
+      "type": "string",
+      "title": "Icon colour",
+      "description": "A colour name or hex code for the icon. Leave empty to use the text colour, or a light grey that suits dark themes. The terminal shows emoji and ignores this.",
+      "default": ""
     },
     "usage": {
       "type": "string",
       "title": "Usage display",
-      "description": "Show your plan usage on the opposite side of the banner: the 5-hour window, the weekly window, or nothing. Needs a Claude subscription; appears after Claude's first reply in a chat.",
+      "description": "Show your plan usage on the opposite side of the banner: the 5-hour window, the weekly window, or nothing. Needs a Claude subscription. Shows the latest reading in every window and updates with each reply.",
       "options": ["off", "5-hour", "weekly"],
       "default": "off"
     },
