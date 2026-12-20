@@ -1,12 +1,12 @@
 {
-  "name": "device-band",
-  "version": "1.0.0",
-  "description": "Shows which computer each Claude Code session is running on, in a band above the prompt.",
+  "name": "banner",
+  "version": "1.1.0",
+  "description": "A band above the prompt showing which computer each Claude Code session runs on, with your 5-hour or weekly usage on the other side.",
   "author": { "name": "smudge-62", "url": "https://github.com/smudge-62" },
-  "homepage": "https://github.com/smudge-62/device-band",
-  "repository": "https://github.com/smudge-62/device-band",
+  "homepage": "https://github.com/smudge-62/banner",
+  "repository": "https://github.com/smudge-62/banner",
   "license": "MIT",
-  "keywords": ["device", "hostname", "computer name", "multi-device", "band"],
+  "keywords": ["device", "hostname", "computer name", "multi-device", "usage", "rate limit", "band"],
   "types": "./types/index.d.ts",
   "userConfig": {
     "label": {
@@ -21,17 +21,31 @@
       "description": "A friendly name to show for this device instead of its computer name, for example \"Gaming PC\". Leave empty to use the computer name.",
       "default": ""
     },
+    "icon": {
+      "type": "string",
+      "title": "Device icon",
+      "description": "A small icon next to the device name. Set it separately on each machine.",
+      "options": ["none", "phone", "tablet", "desktop", "handheld"],
+      "default": "none"
+    },
+    "usage": {
+      "type": "string",
+      "title": "Usage display",
+      "description": "Show your plan usage on the opposite side of the banner: the 5-hour window, the weekly window, or nothing. Needs a Claude subscription; appears after Claude's first reply in a chat.",
+      "options": ["off", "5-hour", "weekly"],
+      "default": "off"
+    },
     "textSize": {
       "type": "string",
       "title": "Text size",
-      "description": "How big the band's text is. The terminal has one text size and ignores this.",
+      "description": "How big the banner's text is. The terminal has one text size and ignores this.",
       "options": ["caption", "footnote", "body", "heading", "title"],
       "default": "footnote"
     },
     "alignment": {
       "type": "string",
       "title": "Alignment",
-      "description": "Where the text sits in the band.",
+      "description": "Where the device name sits. Usage, when shown, goes on the opposite side; with center, both sit together in the middle.",
       "options": ["left", "center", "right"],
       "default": "left"
     },
@@ -44,13 +58,13 @@
     "backgroundColor": {
       "type": "string",
       "title": "Background colour",
-      "description": "A colour name or hex code for the band's background. Leave empty for none.",
+      "description": "A colour name or hex code for the banner's background. Leave empty for none.",
       "default": ""
     },
     "bannerSize": {
       "type": "string",
       "title": "Banner size",
-      "description": "How much space the band takes: compact sits tight, large adds room above and below the text.",
+      "description": "How much space the banner takes: compact sits tight, large adds room above and below the text.",
       "options": ["compact", "normal", "large"],
       "default": "compact"
     }

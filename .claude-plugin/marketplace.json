@@ -1,5 +1,6 @@
 {
-  "name": "device-band",
+  "name": "banner",
+  "description": "Banner: see which computer each Claude Code session runs on, plus your usage.",
   "owner": { "name": "smudge-62" },
-  "plugins": [{ "name": "device-band", "source": "./" }]
+  "plugins": [{ "name": "banner", "source": "./" }]
 }

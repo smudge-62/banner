@@ -1,21 +1,21 @@
-# Device Band
+# Banner
 
-Shows which computer each Claude Code session is running on, in a slim band above the prompt.
+A slim band above the Claude Code prompt that shows which computer each session is running on, with your 5-hour or weekly plan usage on the other side if you want it.
 
-If you use Claude on more than one machine (a desktop, a laptop, a handheld PC, a cloud session), it is easy to lose track of which one a chat is actually running on, and so which machine's files and programs it can reach. Device Band puts the answer in front of you in every chat:
+If you use Claude on more than one machine (a desktop, a laptop, a handheld PC, a cloud session), it is easy to lose track of which one a chat is actually running on, and so which machine's files and programs it can reach. Banner puts the answer in front of you in every chat:
 
-> Running on **WINMAX2**
+> Running on 🎮 **WINMAX2** &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; Weekly usage 61%
 
 Sessions running on Anthropic's cloud servers show as **Cloud (…)** instead.
 
 ## Install
 
-In the Claude desktop app: click **+** next to the prompt box, choose **Plugins**, then **Add marketplace** and enter `smudge-62/device-band`, then **Add plugin** on Device Band.
+In the Claude desktop app: click **+** next to the prompt box, choose **Plugins**, then **Add marketplace** and enter `smudge-62/banner`, then **Add plugin** on Banner.
 
 At the prompt of a Claude Code terminal session:
 
 ```
-/plugin install device-band --marketplace smudge-62/device-band
+/plugin install banner --marketplace smudge-62/banner
 ```
 
 Answer `y` to add the marketplace, then press Enter to install for your user account.
@@ -23,10 +23,10 @@ Answer `y` to add the marketplace, then press Enter to install for your user acc
 From a shell:
 
 ```
-claude plugin install device-band --marketplace smudge-62/device-band
+claude plugin install banner --marketplace smudge-62/banner
 ```
 
-Install it on each machine you use. New sessions show the band straight away.
+Install it on each machine you use. New sessions show the banner straight away.
 
 ## Settings
 
@@ -36,19 +36,25 @@ Change these in the plugin's settings (in a terminal, `/config`). Every setting 
 | --- | --- | --- |
 | Label | Text before the device name. Leave empty to show the name alone. | `Running on` |
 | Device name override | A friendly name for this machine, such as `Gaming PC`, instead of its computer name. Set it separately on each machine. | empty (use the computer name) |
+| Device icon | `none`, `phone`, `tablet`, `desktop` or `handheld`: a small icon (📱 📲 🖥️ 🎮) before the device name. Set it separately on each machine. | `none` |
+| Usage display | `off`, `5-hour` or `weekly`: shows how much of that usage window you have used, on the opposite side from the device name. | `off` |
 | Text size | `caption`, `footnote`, `body`, `heading` or `title`. The terminal has one text size and ignores this. | `footnote` |
-| Alignment | `left`, `center` or `right`. | `left` |
+| Alignment | `left`, `center` or `right`: where the device name sits. Usage takes the other side; with `center`, both sit together in the middle. | `left` |
 | Text colour | A colour name (`red`, `gold`) or hex code (`#4FA3FF`). Empty follows your theme. | empty |
-| Background colour | A colour name or hex code for the band. Empty means no background. | empty |
-| Banner size | `compact`, `normal` or `large`: how much room the band takes above and below the text. | `compact` |
+| Background colour | A colour name or hex code for the banner. Empty means no background. | empty |
+| Banner size | `compact`, `normal` or `large`: how much room the banner takes above and below the text. | `compact` |
 
 ## How it works
 
-When a session starts, the plugin reads the computer's name (`COMPUTERNAME` on Windows, `HOSTNAME` or the `hostname` command elsewhere) and shows it. It sends nothing anywhere and stores nothing beyond the current session.
+When a session starts, the plugin reads the computer's name (`COMPUTERNAME` on Windows, `HOSTNAME` or the `hostname` command elsewhere) and shows it.
+
+Usage comes from the figures Claude Code already receives with each reply, so it needs a Claude subscription, appears after Claude's first reply in a chat, and updates as you go. Accounts without plan limits (such as API keys) show no usage.
+
+The plugin sends nothing anywhere and stores nothing beyond the current session.
 
 ## Limits
 
-The Claude app gives plugins no space at the very top of a chat, so the band sits just above the prompt box instead.
+The Claude app gives plugins no space at the very top of a chat, so the banner sits just above the prompt box instead.
 
 ## Licence
 
